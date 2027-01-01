@@ -15,13 +15,13 @@ reached *through* its Tell.
    exists — compose it. This repo's own executable truth is `test/run.sh` and the tools in `bin/`.
 2. **Open issues are urgent** — a live problem with the current implementation, ahead of the
    deferred backlog. Roadmapping does *not* live in issues; it lives in the documents
-   (`ROADMAP.md`, `docs/atlas-roadmap.md`, civic-node `VISION.md`), and design writing is moving
-   back into repo files, off the public issue surface.
+   (`ROADMAP.md` and `atlas-roadmap.md` in `notes/`, civic-node `VISION.md`), off the public issue
+   surface.
 3. **The deferred half lives in one place** — civic-node
    [`OPEN-QUESTIONS.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/OPEN-QUESTIONS.md).
    Record a deferral there rather than threading a caveat through the law or the spec.
 4. **The law, then the wire.** `CONSTITUTION.md` binds what Atlas does; `CONTRACT.md` pins the
-   wire; `docs/` holds the shaping notes (drop door, hearsay pile, snapshots, boundaries).
+   wire; `notes/` holds the shaping notes (drop door, hearsay pile, snapshots, boundaries).
 
 ## The offline origin is the destination
 
@@ -75,3 +75,12 @@ archive-and-reset teardown), `workers/piles-gateway/` (serves placed maps off `p
 
 House test style: node stdlib, real crypto, `test/run.sh` — ssh-optional by design, so it runs on
 a constrained box; CI exercises the signature leg. Keep dependencies near zero.
+
+## Notes, at `notes/`
+
+Design notes, research, plans and experiments go in `notes/`, not in this repo. It is the private
+[DiscoveryWritten/notes](https://github.com/DiscoveryWritten/notes) on its `atlas.anecdote.channel` branch; follow its
+`CONVENTIONS.md`. Fill it with `git submodule update --init --checkout notes`, then switch to a branch before
+you write. `update = none` keeps CI, and anyone who mounts this repo, from trying to fetch it.
+
+A comment or a data file here that names `docs/x.md`, `notes/x.md` or `DNS.md` means the file of that name in `notes/atlas.anecdote.channel/study/`.

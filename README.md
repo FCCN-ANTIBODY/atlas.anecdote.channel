@@ -16,7 +16,7 @@ and delivering a pile its full-fidelity encrypted digests is a **Tell's** job �
 reflects the coarse public maps the piles behind them place here. A pile is reached *through* its Tell.
 
 The why-shaped map is [`AGENTS.md`](AGENTS.md); the binding law is [`CONSTITUTION.md`](CONSTITUTION.md);
-the wire-level spec is [`CONTRACT.md`](CONTRACT.md); where this is going is [`ROADMAP.md`](ROADMAP.md).
+the wire-level spec is [`CONTRACT.md`](CONTRACT.md); where this is going is [`ROADMAP.md`](https://github.com/FCCN-ANTIBODY/atlas.anecdote.channel/blob/122af083d59049a05a2dc6a74ddcab3111cf047a/ROADMAP.md).
 What's deferred for the whole constellation lives in one place, the workspace's
 [`OPEN-QUESTIONS.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/OPEN-QUESTIONS.md). The poll
 lifecycle walked end to end — where Atlas's directory + reporting role sits in it —
@@ -138,22 +138,22 @@ the live cross-repo emit/answer is deferred). Peering itself is the registration
 `bin/register-atlas` opens a signed PR onto a peer's `_data/atlases.yml`, and by getting listed you
 give — a peer may trigger your matcher as you may theirs. The wire spec is
 [`CONTRACT.md`](CONTRACT.md) → "Requested search from a peer"; the phases are
-[`ROADMAP.md`](ROADMAP.md); the human board is [`/needs`](needs.md). The Atlas's own life, state by
-state — including which of these parts are scaffolds — is [`docs/lifecycle.md`](docs/lifecycle.md).
+[`ROADMAP.md`](https://github.com/FCCN-ANTIBODY/atlas.anecdote.channel/blob/122af083d59049a05a2dc6a74ddcab3111cf047a/ROADMAP.md); the human board is [`/needs`](needs.md). The Atlas's own life, state by
+state — including which of these parts are scaffolds — is [`docs/lifecycle.md`](https://github.com/FCCN-ANTIBODY/atlas.anecdote.channel/blob/122af083d59049a05a2dc6a74ddcab3111cf047a/docs/lifecycle.md).
 
 ## Shaping notes
 
-[`notes/`](notes/) is **pre-law shaping — it binds nothing**: `CONSTITUTION.md` remains the whole law,
+[`notes/`](https://github.com/FCCN-ANTIBODY/atlas.anecdote.channel/tree/122af083d59049a05a2dc6a74ddcab3111cf047a/notes) is **pre-law shaping — it binds nothing**: `CONSTITUTION.md` remains the whole law,
 and new conduct is written there first, before it happens. What lives in the notes, by their own
 status lines:
 
-- [`notes/atlas-roadmap.md`](notes/atlas-roadmap.md) — the passive/active symmetry, the `above` mark,
+- [`notes/atlas-roadmap.md`](https://github.com/FCCN-ANTIBODY/atlas.anecdote.channel/blob/122af083d59049a05a2dc6a74ddcab3111cf047a/notes/atlas-roadmap.md) — the passive/active symmetry, the `above` mark,
   tree hydration, the atlas-of-atlases index (`bin/atlas-index`, `bin/tree` — partially built).
-- [`notes/boundary-canon.md`](notes/boundary-canon.md) — the declared/met/endorsed/contested ladder,
+- [`notes/boundary-canon.md`](https://github.com/FCCN-ANTIBODY/atlas.anecdote.channel/blob/122af083d59049a05a2dc6a74ddcab3111cf047a/notes/boundary-canon.md) — the declared/met/endorsed/contested ladder,
   met-records, leases, the punishment test.
-- [`notes/structure-trace.md`](notes/structure-trace.md) — names fall from above, shape rolls up from
+- [`notes/structure-trace.md`](https://github.com/FCCN-ANTIBODY/atlas.anecdote.channel/blob/122af083d59049a05a2dc6a74ddcab3111cf047a/notes/structure-trace.md) — names fall from above, shape rolls up from
   below; the heartbeat horizon.
-- [`notes/public-exposure.md`](notes/public-exposure.md) — raw idea capture: the public jurisdiction
+- [`notes/public-exposure.md`](https://github.com/FCCN-ANTIBODY/atlas.anecdote.channel/blob/122af083d59049a05a2dc6a74ddcab3111cf047a/notes/public-exposure.md) — raw idea capture: the public jurisdiction
   page, the ternary, establishment-tier Tells.
 
 ## Develop
@@ -169,7 +169,7 @@ The site renders offline against the committed seed maps under `piles/`, so no l
 
 - Set **Settings → Pages → Source** to **GitHub Actions** (serves the shell).
 - Point DNS for `atlas.anecdote.channel` at GitHub Pages and set it as the custom domain
-  (the `CNAME` file is already committed). See [`DNS.md`](DNS.md).
+  (the `CNAME` file is already committed). See [`DNS.md`](https://github.com/FCCN-ANTIBODY/atlas.anecdote.channel/blob/122af083d59049a05a2dc6a74ddcab3111cf047a/DNS.md).
 - Stand up the gateway (see [`CONTRACT.md`](CONTRACT.md) → Serving substrate):
   - Deploy the Worker in `workers/piles-gateway/` (`wrangler deploy`) so it serves `/piles/*`.
   - Add a repository **ruleset on `pile/**`** that **requires signed commits**, and a ruleset on
