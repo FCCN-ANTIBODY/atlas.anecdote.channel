@@ -14,9 +14,8 @@ plugins: []
 exclude:
   - AGENTS.md
   - CONTRACT.md
-  - DNS.md
   - README.md
-  - ROADMAP.md
+  - notes/             # the private notes, when a checkout has them
   - Gemfile
   - Gemfile.lock
   - bin/

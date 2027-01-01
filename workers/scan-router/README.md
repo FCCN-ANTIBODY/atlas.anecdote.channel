@@ -16,7 +16,7 @@ This is the **only step left to make scans resolve live** — the code is merged
 
 - **The Atlas host must be Proxied through Cloudflare** (orange-cloud). A Worker route can only
   intercept a proxied record; a grey-cloud (DNS-only) record sends traffic straight to GitHub
-  Pages and the Worker never runs. See [`../../DNS.md`](../../DNS.md) → "Cloudflare proxy & TLS".
+  Pages and the Worker never runs. See [`../../DNS.md`](https://github.com/FCCN-ANTIBODY/atlas.anecdote.channel/blob/122af083d59049a05a2dc6a74ddcab3111cf047a/DNS.md) → "Cloudflare proxy & TLS".
 - **It shares the zone with [`../piles-gateway`](../piles-gateway).** They never overlap: this
   Worker's route is the hub **root** (`atlas.anecdote.channel/`), piles-gateway's is
   `atlas.anecdote.channel/piles/*`. Routes match on path and ignore the query string, so
