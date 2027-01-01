@@ -1,7 +1,4 @@
-// Unit: the LABEL INDEX — bin/atlas-labels.mjs (civic-node #95; "query the Atlas by the same label
-// structure it lists its polls under"). Groups the listed Tells + carried needs by componential label
-// tokens; "no mask = the whole state"; witnesses, never ranks; signs its own ledger; query reduces the
-// same way it listed. Run: node test/atlas-labels.test.mjs
+// Unit: the LABEL INDEX — bin/atlas-labels.mjs.
 import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";

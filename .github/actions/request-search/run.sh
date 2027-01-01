@@ -1,12 +1,5 @@
 #!/usr/bin/env bash
-# Core of the `request-search` composite action (SCAFFOLD). Runs in the calling Atlas's checkout:
-# assembles this Atlas's bill from its own needs (bin/bill, the offline-pure half) and reports the
-# examine-not-merge request it WOULD file with the peer. The live cross-repo emit — clone the peer,
-# push a `request/<scope>/<id>` branch filling the peer's _data/requests.yml, sign it, open the PR —
-# is deferred (see "D. Cross-Atlas peering" in civic-node's OPEN-QUESTIONS.md); this step performs
-# no cross-repo write.
-#
-# Env (from action.yml): PEER_REPO, BILL_MAX, ATLAS_NEEDS, ATLAS_YML, ATLAS_FPR_FILE.
+# Core of the `request-search` composite action (SCAFFOLD).
 set -euo pipefail
 
 action_dir="$(cd "$(dirname "$0")" && pwd)"

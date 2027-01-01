@@ -1,8 +1,4 @@
-// Unit: the timestamped heartbeat tree. Signed up-pointing above-edges hydrate into a public plain-text +
-// JSON org tree with a last-refreshed stamp at every level. Holds the three locked rules: structure is a
-// POSITION not a value (only a verified anecdote.above/v1 `parent` is an edge; `as` never walks); the edge
-// is LEASED and DATED (stale = derelict, shown in place); disjoint branches reach OFF-MAP, additive not
-// broken. Run: node test/tree.test.mjs
+// Unit: the timestamped heartbeat tree.
 import { attest, verifyAbove, makeAbove, makeCalls, verifyCalls, buildForest, renderText, renderJSON, loadOrCreateSigner, signReport, verifyReport, readSubtrees, graftSubtrees, ABOVE, CALLS, TREE } from "../bin/tree.mjs";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,8 +11,7 @@ const dir = mkdtempSync(path.join(tmpdir(), "atlas-tree-"));
 let n = 0;
 const key = () => loadOrCreateSigner(path.join(dir, "k" + n++ + ".pk8"), { create: true });
 
-// a small church-ish world: a worldwide org that does nothing, two dioceses under it, parishes under those,
-// and a rowdy modernist parish pointing at a parent this atlas does NOT hold (off-map).
+// a small church-ish world: a worldwide org that does nothing, two dioceses under it, parishes under those…
 const church = await key();     // top org — signs no edge of its own (does nothing; followers attach)
 const dioceseA = await key();
 const dioceseB = await key();
@@ -40,8 +35,7 @@ const residents = [church.fingerprint, dioceseA.fingerprint, dioceseB.fingerprin
   const v = await verifyAbove(edges[0]);
   ok(v.ok && v.parent === church.fingerprint && v.child === "diocese-north" && v.as === "diocese", "an above-edge verifies and surfaces parent/child/as");
   ok(v.by === dioceseA.fingerprint, "the node identity is the SIGNER fingerprint (up-pointing, signed by the one attaching itself)");
-  // bend the last char to a GUARANTEED-different one — replacing with a fixed "0" is a no-op ~1/16 of the
-  // time (when the random fingerprint already ends in "0"), which made this assertion flaky.
+  // bend the last char to a GUARANTEED-different one — replacing with a fixed "0" is a no-op ~1/16 of the time.
   const bent = JSON.parse(JSON.stringify(edges[0]));
   bent.parent = church.fingerprint.slice(0, -1) + (church.fingerprint.endsWith("0") ? "1" : "0");
   ok(!(await verifyAbove(bent)).ok, "a bent parent reference fails the signature");
@@ -98,8 +92,7 @@ const residents = [church.fingerprint, dioceseA.fingerprint, dioceseB.fingerprin
   ok(j.schema === "anecdote.atlas-tree/v1" && j.roots.length === f.roots.length && typeof renderText(f) === "string", "both plain-text and JSON render from the same forest");
 }
 
-// 7. THE NAME FALLS FROM ABOVE — a superior's calls-record is the authoritative name, but ONLY when the
-// signer is the parent the child actually files under. Anyone else naming the child is garbage-grade.
+// 7. THE NAME FALLS FROM ABOVE.
 {
   // the church names diocese-north "Archdiocese of the North"; the child's own moniker was "diocese-north".
   const call = await makeCalls({ child: dioceseA.fingerprint, name: "Archdiocese of the North", at: NOW }, church);
@@ -133,8 +126,7 @@ const residents = [church.fingerprint, dioceseA.fingerprint, dioceseB.fingerprin
   ok(renderText(f).includes("[name derelict]"), "the text shows the name going derelict in place");
 }
 
-// 10. THE ROLL-UP — a superior holds a subordinate's SIGNED report, verifies it, and grafts the
-// subordinate's OWN subtree under the matching node: grade-labelled, carried, never laundered. No live-trace.
+// 10. THE ROLL-UP — a superior holds a subordinate's SIGNED report, verifies it, and grafts the subordinate's…
 {
   const P = await key(), C = await key(), GC = await key();
   // the child's world: a grandchild files under the child; the child signs its assembly.

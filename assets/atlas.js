@@ -1,18 +1,4 @@
 // Atlas runtime reflection.
-//
-// The build emits only the static shell + piles.json (the registry manifest).
-// This script does the reflecting in the browser: read the manifest, then fetch
-// each pile's XML "map" per-slice and render it as it resolves. Because data is
-// fetched at runtime, a pile's ~10-minute data update never rebuilds the site —
-// freshness is governed by each map's CDN/Cloudflare cache TTL, and a staleness
-// badge surfaces how old each slice is.
-//
-// Atlas is a GATEWAY: every map is fetched from Atlas's OWN domain (the `map`
-// path the gateway places it at), never from a pile's repo. That keeps the
-// browser — and downstream aggregators — reading a single, consented, Atlas-
-// hosted surface. The XML parse mirrors the old build-time Ruby generator
-// field-for-field; only the consumption moved from REXML (build) to DOMParser
-// (runtime).
 
 (function () {
   "use strict";
@@ -28,9 +14,7 @@
     });
   }
 
-  // Fetch the pile's map from its Atlas-hosted path (same-origin). The gateway
-  // is responsible for placing fresh data there; a committed seed lives at the
-  // same path so a slice still renders before/without live placement.
+  // Fetch the pile's map from its Atlas-hosted path (same-origin).
   function fetchMap(pile) {
     if (!pile.map) return Promise.reject(new Error("no map path for " + pile.id));
     return getText(pile.map);

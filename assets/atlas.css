@@ -57,8 +57,7 @@ a { color: var(--accent); }
 
 .site-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }
 
-/* Missing-in-state scan landing (assets/scan.js): shown when a baked locator QR is scanned but
-   the scanner's state isn't where the directory stands. Never a geo-block — an invitation. */
+/* Missing-in-state scan landing (assets/scan.js). */
 .scan-miss { padding: 1.5rem 0; }
 .scan-miss__kicker { margin: 0 0 0.4rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
 .scan-miss__head { margin: 0 0 0.8rem; font-size: 1.5rem; line-height: 1.25; }

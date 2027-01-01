@@ -6,7 +6,7 @@ already attaches (`request.cf.regionCode`), and **302s** to `<stem>.<state>.anec
 before the request reaches Pages. Everything without `?node=` (the directory shell, assets,
 `/tells/`, `/piles/*`) falls through to the GitHub Pages origin. See [`worker.js`](worker.js) for
 the routing logic and the workspace's
-[`OPEN-QUESTIONS.md` → "H. Hub geo-fill"](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/OPEN-QUESTIONS.md#h-hub-geo-fill-widget-mounting-portability)
+[`OPEN-QUESTIONS.md` → "H. Hub geo-fill"](https://github.com/FCCN-ANTIBODY/civic-node/blob/424c81708e32866ff1ecf3eac1835eb881aa3c21/OPEN-QUESTIONS.md#h-hub-geo-fill-widget-mounting-portability)
 for the design.
 
 This is the **only step left to make scans resolve live** — the code is merged and tested

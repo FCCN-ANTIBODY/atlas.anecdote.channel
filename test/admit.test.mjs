@@ -1,9 +1,4 @@
-// Unit: the registration drop door (bin/admit.mjs, civic-node#85). The three-rule table over signed
-// words: freshness wins and an unstamped word never supersedes (never a freshness nobody stamped);
-// a de-listing quell loses to the owner's fresher word and only the owner or this Atlas may quell;
-// the first admitted signer owns its coordinates — a competing key is recorded beside, never
-// replacing. Resolution is stamp-ordered, so any arrival order lands the same state (replay
-// indifference). Run: node test/admit.test.mjs
+// Unit: the registration drop door (bin/admit.mjs, civic-node#85).
 import { resolveAdmissions, registryRows, REGISTER_QUELL } from "../bin/admit.mjs";
 import { attest, generateIdentity, defaultHash, canonicalize } from "../bin/drop.mjs";
 

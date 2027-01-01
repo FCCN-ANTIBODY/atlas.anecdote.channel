@@ -1,34 +1,4 @@
-// bin/dump.mjs — THE ATLAS DUMP: the canon of boundary claims this Atlas holds, as one signed, served,
-// catchable artifact (notes/boundary-canon.md). A phone fetches it (or catches it over the gravel), holds
-// the shapes, and bisects LOCALLY — the offline client's self-constituency assertion starts here.
-//
-// THE TWO CALLS THIS BUILDER MAKES, AND THE ONE IT REFUSES TO:
-//   listed  — computed from RENEWAL FRESHNESS (the lease; notes/boundary-canon.md "Renewal"). No renewal
-//             inside the window means not listed — recorded in `expired`, never silently dropped. A
-//             renewal only counts from the SAME key that signed the claim (no silent signer swap).
-//   anchored — an OBSERVATION, never a gate: does the member's DECLARED anchor (its center of mass,
-//             "where you'd knock") sit inside this Atlas's own shape (_data/boundaries/self.json — e.g.
-//             Colorado's, attested by Colorado's Tell)? ONE point-in-polygon test of a declared point;
-//             declared, never computed — polygon-vs-polygon containment is a TRAP (rounding math must
-//             never exile a county sitting a hair over a line). MEMBERSHIP is not this: membership is the
-//             DECLARED FILING — a Tell's artifacts are in this Atlas's intake because it registered here,
-//             the consent gesture, full stop. anchored: false is a DESCRIPTION (normal for a watershed),
-//             not a demerit; no declared anchor → anchored: null, recorded honestly.
-//   (refused) — the call NOT made: geometry comparison of members against each other or against the self
-//             shape. THE WATERSHED RULE: every verified, listed shape SHIPS in the dump and is bisectable,
-//             no matter where its center of mass lives — a watershed that spills over any line we would
-//             draw is doing something completely different, and the client's bisect must see it.
-//
-// Intake (the one door, downstream of the registration gesture): _data/boundaries/<tell-id>/<slug>.json
-// (compiled anecdote.boundary/v1 artifacts, verbatim from the Tells) + <tell-id>/renewals/*.json, and
-// _data/boundaries/self.json (this Atlas's own shape). Proposals (artifacts carrying `proposes`) go in
-// their OWN section — wishes never mix into the canon of claims. Invalid artifacts land in `refused`
-// with reasons. The whole dump is attested by the dump signer (keys/dump-signer.pk8, gitignored;
-// public fingerprint published at keys/dump.fpr — the keys/atlas.fpr pattern): the Atlas signs its
-// LEDGER, never the truth of a shape.
-//
-//   bin/dump build [--window-days N]   # compose + sign + write boundaries.json (the served dump)
-//   bin/dump fpr                       # print the dump signer's public fingerprint
+// THE ATLAS DUMP: the canon of boundary claims this Atlas holds, as one signed, served, catchable artifact.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";

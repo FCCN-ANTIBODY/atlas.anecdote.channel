@@ -1,27 +1,4 @@
-// bin/tee.mjs — THE ARCHIVIST TEE (civic-node #91 "flush = a presumed PR", #94 "Atlas forwards
-// dumb and fast; Antidote distills"). The Atlas's whole archival contract is two verbs — accept
-// lost mail, forward it — and this is the second verb: loop the registered Antidote servers
-// (_data/antidotes.yml — the Atlas treats them the way an honest operator treats its log servers)
-// and tee everything the drop door kept to EACH of them, as soon as we can.
-//
-// Deliberately dumb (witness, not judge, one tier down the wire): no sharding, no jurisdiction
-// modeling, no dedup beyond the content-id convergence the archive already is, no constitution
-// computed (only an Antidote determines a COMMON CONSTITUTION — #94). Each bundle is LOOSE MAIL in
-// exactly the shape an Antidote intake door accepts — { from, ballots:[...] } — so every record
-// still wears its own constitution and the receiving door judges admission itself.
-//
-// Transparency is the guard (#86 "Atlas archival"): every send is a hash-linked entry in an OPEN
-// ledger (_data/tee-ledger.json), and delivery is a PR the archivist consents to merge — this
-// script writes bundles to an outbox and narrates the gesture; it never pushes anywhere.
-//
-//   bin/tee        # read the archive + the antidote registry; write outbox bundles + the ledger
-//
-// Per antidote the ledger remembers what was already sent, so a re-run tees only what's new —
-// the loop that keeps "as soon as we can" honest without ever double-sending.
-//
-// Env (ATLAS_* overrides): ATLAS_ANTIDOTES (default _data/antidotes.yml), ATLAS_ARCHIVE (default
-// _data/drop-archive), ATLAS_TEE_LEDGER (default _data/tee-ledger.json), ATLAS_TEE_OUT (default
-// _data/tee-outbox).
+// THE ARCHIVIST TEE (civic-node #91 "flush = a presumed PR", #94 "Atlas forwards dumb and fast; Antidote distills").
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";

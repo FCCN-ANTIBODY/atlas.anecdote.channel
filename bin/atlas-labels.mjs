@@ -1,36 +1,11 @@
-// bin/atlas-labels.mjs — THE LABEL INDEX: non-shape discovery (civic-node #95; notes/public-exposure.md
-// "Query the Atlas by the same label structure it lists its polls under"). Groups the things this Atlas
-// LISTS — the Tells it fronts (_data/tells.yml) and the needs it carries (_data/needs.yml) — by their
-// componential label tokens, so the public can find them BY LABEL, not only by shape (bin/dump's
-// boundaries). "No mask = the whole state." A listing, never a delivery.
-//
-// It is bin/atlas-index's sibling, one more floor: where atlas-index hydrates PEERS and dump hydrates
-// SHAPES, this hydrates LABELS. Same promises, same posture:
-//   - witnesses, never RANKS (the anti-algorithm hypothesis, #95): labels are sorted by name, never by
-//     count or "relevance"; the count is a coarse BAND (§C/§M — distinct signers when known, never raw);
-//   - the label language is REDUCTIVE/COMPONENTIAL, not a controlled taxonomy: an item's text is decomposed
-//     into tokens (the same "reduce to components" the Label-Reducer does), which is the hedge the design
-//     note names against a controlled vocabulary becoming a soft-power center. The reduce() is PLUGGABLE —
-//     the reducer's own fewest-verbs kernel can be injected as the tokenizer without changing this file;
-//     the default is a dependency-free content-token split, compatible with reducer content-tokens;
-//   - ONE HOP: it indexes only THIS Atlas's own listed items. A walker reaches a peer's labels by walking
-//     that peer's labels.json — additive (two labels.jsons give MORE of the map, never a contradiction);
-//   - signed by the SAME ledger signer as atlases.json/boundaries.json, so a catcher pins ONE fingerprint
-//     for everything this Atlas publishes.
-//
-//   bin/atlas-labels build          # hydrate tells+needs -> signed labels.json
-//   bin/atlas-labels query <text>   # reduce <text> the SAME way and print the labels it lands under
-// Env (ATLAS_* overrides): ATLAS_TELLS (_data/tells.yml), ATLAS_NEEDS (_data/needs.yml),
-//   ATLAS_DUMP_KEY (keys/dump-signer.pk8 — the ledger signer, shared with atlas-index).
+// THE LABEL INDEX: non-shape discovery.
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import { attest, loadOrCreateSigner } from "./atlas-index.mjs";
 
-// A generic list-of-maps YAML reader (the shape of _data/tells.yml and _data/needs.yml): a new record
-// starts at a `- key:` dash line, subsequent indented `key:` lines add to it. Only records with an id
-// are meaningful. Mirrors atlas-index.readPeers' stripping, generalized over keys.
+// A generic list-of-maps YAML reader (the shape of _data/tells.yml and _data/needs.yml).
 export function readRecords(yml) {
   const strip = (s) => { const q = s.replace(/\s+#.*$/, "").trim(); return q.replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1"); };
   const recs = [];
@@ -47,16 +22,14 @@ export function readRecords(yml) {
   return recs.filter((r) => r.id);
 }
 
-// Stopwords mirror the reducer's content() so the label language is the SAME componential structure a
-// query renders under. (Kept in sync deliberately; the reducer's tokenizer can be injected to unify them.)
+// Stopwords mirror the reducer's content() so the label language is the SAME componential structure a query renders…
 const STOP = new Set(
   ("a an the is are was were be been being am of at in on to into onto from this that these those there here" +
    " it its your you i we they he she for and or but with as by have has had do does did not no yes can could" +
    " would should will just very really my our their his her").split(/\s+/)
 );
 
-// The default componential reduce: lowercase, split on any non-alphanumeric (so "social/boardgames" ->
-// [social, boardgames]), drop stopwords, dedupe. Order-free; a label is a component, never a phrase.
+// The default componential reduce: lowercase, split on any non-alphanumeric.
 export function reduceTokens(text) {
   const seen = new Set(), out = [];
   for (const w of String(text || "").toLowerCase().split(/[^a-z0-9]+/)) {
@@ -104,8 +77,7 @@ export function buildLabels({ tells = [], needs = [], reduce = reduceTokens } = 
   return { labels, items: items.length };
 }
 
-// Pure: query the index by the SAME reduction — reduce the query to components and return the label
-// groups any component lands on. This is the note's promise: query under the structure the Atlas lists by.
+// Pure: query the index by the SAME reduction.
 export function queryLabels(index, query, reduce = reduceTokens) {
   const want = new Set(reduce(query));
   return (index.labels || []).filter((l) => want.has(l.label));

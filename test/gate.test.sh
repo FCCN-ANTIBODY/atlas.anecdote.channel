@@ -1,17 +1,12 @@
 #!/usr/bin/env bash
-# Smoke-test bin/gate's PLUMBING against a STUB engine: it assembles {queue, items, resolutions, now, knobs}
-# from the persisted queue + the inbox + the knobs, runs the tick engine, writes the new queue + published
-# admissions, and clears the inbox. The real tick logic (quorum, decay, no-judge) is proven in
-# anecdote.channel's gate / gate-queue / gate-tick suites; this covers the Atlas-side transport only. No
-# judgement engine, no key — the gate summons no judge.
+# Smoke-test bin/gate's PLUMBING against a STUB engine.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 fail() { echo "FAIL: $*" >&2; exit 1; }
 ok()   { echo "  ok: $*"; }
 
-# A stub engine standing in for anecdote.channel/composer/gate-tick.mjs: capture the assembled input, return
-# a canned tick result (one still-pending, one admitted).
+# A stub engine standing in for anecdote.channel/composer/gate-tick.mjs.
 eng="$work/engine"; mkdir -p "$eng/composer"
 cap="$work/capture.json"
 cat > "$eng/composer/gate-tick.mjs" <<'EOF'

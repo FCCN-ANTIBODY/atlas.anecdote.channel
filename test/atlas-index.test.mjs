@@ -1,8 +1,4 @@
-// Unit: the atlas-of-atlases INDEX — bin/dump one floor up. The peer directory (_data/atlases.yml, what
-// bin/register-atlas populates) hydrates into ONE signed, catchable atlases.json: the reference root a
-// walker lands on, its neighbors' addresses carried VERBATIM. Holds the promises: relays (never ranks or
-// dedupes), leases (an optional `renewed` date; past-window → expired, undated → listed with stale:null,
-// never a silent drop), signs its own LEDGER. Run: node test/atlas-index.test.mjs
+// Unit: the atlas-of-atlases INDEX — bin/dump one floor up.
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -12,8 +8,7 @@ let fails = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); fails++; } else console.log("  ok: " + m); };
 const NOW = "2026-07-02T22:00:00.000Z";
 
-// a scratch Atlas that knows a few peers: one fresh-dated, one stale-dated, one undated (the current seed
-// shape), one malformed stub with no id (must be dropped).
+// a scratch Atlas that knows a few peers: one fresh-dated, one stale-dated, one undated.
 function scratchAtlas() {
   const dir = mkdtempSync(path.join(tmpdir(), "atlas-index-"));
   mkdirSync(path.join(dir, "_data"), { recursive: true });
@@ -69,7 +64,6 @@ function scratchAtlas() {
 }
 
 // 5. cross-repo, guarded: the client's constituency consumer can read this index's urls to 'fetch the world'.
-// It is atlases[].url that constituency.mjs's fetchDumps walks; assert the shape it depends on is present.
 {
   const dir = scratchAtlas();
   const { index } = await buildIndex(dir, { windowDays: 90, now: NOW });

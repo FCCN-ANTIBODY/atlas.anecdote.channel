@@ -1,9 +1,4 @@
-# Cloudflare Worker that serves Atlas's /piles/* gateway from each pile's own
-# pile/<scope>/<id> branch (resolved via /piles.json). Deploy: wrangler deploy.
-#
-# Requires the Atlas domain to be proxied through Cloudflare (orange-cloud) so
-# the route can intercept; everything outside /piles/* falls through to the
-# GitHub Pages origin. Set account_id via `CLOUDFLARE_ACCOUNT_ID` or `wrangler`.
+# Cloudflare Worker that serves Atlas's /piles/* gateway from each pile's own pile/<scope>/<id> branch.
 name = "atlas-piles-gateway"
 main = "worker.js"
 compatibility_date = "2026-06-01"

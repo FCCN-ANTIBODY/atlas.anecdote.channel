@@ -56,8 +56,7 @@ runs:
   steps:
     - name: Run the matchmaker
       shell: bash
-      # The matchmaker logic is the committed bin/match (ruby stdlib yaml/json + jq,
-      # both present on the runner); this action just points it at the caller's data.
+      # The matchmaker logic is the committed bin/match (ruby stdlib yaml/json + jq, both present on the runner).
       env:
         ATLAS_NEEDS: ${{ inputs.needs }}
         ATLAS_PILES: ${{ inputs.piles }}

@@ -1,7 +1,4 @@
-// Unit: the stand-in custody DECISION (bin/custody.mjs, #86 Slice 3). Honest defaults fire nothing;
-// mass OR scope-fit raises an un-homed poll with a held fronted poll to a plan (needs a judge); a
-// missing recipient or fronted poll degrades to archive-only; a homed (listed) pile never rises.
-// The planner NEVER provisions. Run: node test/custody.test.mjs
+// Unit: the stand-in custody DECISION (bin/custody.mjs, #86 Slice 3).
 import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";

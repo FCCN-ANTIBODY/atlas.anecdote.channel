@@ -1,15 +1,6 @@
 name: "Atlas · hearsay join"
 
-# Add a DOOR to a tank the keyring already keeps (CONSTITUTION.md -> "many questions may share
-# one tank"): a new shadow question routed at an EXISTING hearsay pile. THE DISPATCH IS THE
-# CONSENT GESTURE — a judge/human reads hearsay-plan.json first and picks a candidate's `join`
-# gesture. No repo is created and no key exists anywhere in this flow: the door inherits the
-# tank's public recipient/repo from the keyring itself (bin/hearsay refuses a mismatch), so the
-# only credential is the built-in token that commits the keyring row.
-#
-# After the run: `bin/hearsay front --pile <pile> --poll <poll>` (operator-side — the front
-# signer lives with the operator, the dump-signer pattern) re-publishes the question under this
-# Atlas's signature, and the fill rides the drop channel as ever.
+# Add a DOOR to a tank the keyring already keeps (CONSTITUTION.md -> "many questions may share one tank").
 
 on:
   workflow_dispatch:

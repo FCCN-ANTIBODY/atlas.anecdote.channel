@@ -1,19 +1,4 @@
 // Atlas piles gateway Worker.
-//
-// Serves atlas.anecdote.channel/piles/<id>/<file> from the pile's OWN branch —
-// a self-named, prefixed ref (pile/<scope>/<id>) the consenting pile pushes
-// signed commits to, out-of-band of the Pages build. This is what makes Atlas a
-// gateway: the only public surface for a pile's data is Atlas's own domain, and
-// a placement never rebuilds the site.
-//
-// Resolution:
-//   1. parse /piles/<id>/<file> from the request path
-//   2. read the rendered manifest (/piles.json on the Pages origin) to map
-//      id -> backing branch (the registry _data/piles.yml is the trust anchor)
-//   3. fetch raw <branch>/<file>, cached, CORS-open so cross-origin aggregators
-//      (e.g. anecdote.channel) can read it too
-//   4. unknown id / not-yet-placed -> fall back to the Pages origin, which serves
-//      the committed seed map so a slice renders before its first placement
 
 const OWNER = "FCCN-ANTIBODY";
 const REPO = "atlas.anecdote.channel";
@@ -30,8 +15,7 @@ function contentType(path) {
   return TYPES[ext] || "application/octet-stream";
 }
 
-// The rendered registry (Liquid emits it; the raw repo file is just a template),
-// so it must come from the Pages origin, not raw.githubusercontent.
+// The rendered registry (Liquid emits it; the raw repo file is just a template).
 async function loadManifest(origin) {
   try {
     const r = await fetch(`${origin}/piles.json`, {
@@ -53,8 +37,7 @@ export default {
       return new Response("Method Not Allowed", { status: 405 });
     }
 
-    // /piles/<id>/<file> — the pile writes <file> (map.xml / map.xsl) at its
-    // branch root, so <file> maps straight onto the raw path within the branch.
+    // /piles/<id>/<file> — the pile writes <file>.
     const rest = url.pathname.slice("/piles/".length);
     const slash = rest.indexOf("/");
     const id = slash === -1 ? rest : rest.slice(0, slash);

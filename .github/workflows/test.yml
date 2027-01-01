@@ -1,8 +1,6 @@
 name: "Test · core"
 
-# Smoke-test the matchmaker (bin/match), the widget locator baker (bin/widget), and the
-# hub-fill scan router (assets/scan.js). The site templates are covered by the build job;
-# this guards the request-for-pile logic and the baked-QR identity/state-routing layer.
+# Smoke-test the matchmaker (bin/match), the widget locator baker (bin/widget), and the hub-fill scan router.
 
 on:
   push:

@@ -3,17 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>the directory</title>
-<!-- atlas.anecdote.channel/directory.html — THE DIRECTORY, WHICH IS ATLAS'S OFFICE.
-     It was built and served by anecdote.channel because that is where the deploy hook happened to
-     be, not by design: a directory of sites is the same office as the directory of Tells already
-     here. anecdote now embeds this page rather than generating it, which is what lets that
-     repository go back to being served exactly as committed with no build at all.
-     Written to be IFRAMED: no chrome, no navigation, nothing that assumes it is the whole page. -->
+<!-- THE DIRECTORY, WHICH IS ATLAS'S OFFICE. -->
 <style>
-  /* The page's own use of the design system. Tokens come from /assets/ds/ — never redefined here.
-     Two voices, no third (typography.css): Playfair says the loud thing, Space Mono says the small
-     true thing underneath it. So a DESTINATION is set in serif — it is the name you would say out
-     loud — and everything structural (the levels, the notes) is mono. */
+  /* The page's own use of the design system. Tokens come from /assets/ds/ — never redefined here. */
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--paper); }
   body {
@@ -51,18 +43,12 @@
   }
 
   /* ---- the directory ----------------------------------------------------------------- */
-  /* A place heading flush left; categories in a fixed left column that never moves; the names
-     they hold in the column beside it. One name reads as a row across, several stack on the
-     right while the category stays put. */
-  /* The content keeps the full gutter. Headers reach OUT of it to the left; nothing pushes the
-     names inward, because column width is the one thing here worth spending. */
+  /* A place heading flush left; categories in a fixed left column that never moves. */
+  /* The content keeps the full gutter. */
   /* The one knob for how thick the black is. */
   :root { --hdr-h: .5rem; --rule-cat: clamp(10px, calc(var(--gutter) - 26px), 70px); }
 
-  /* THE HEADER WRAPPER OWNS THE BOX.
-     .hdr sets the height — one number, every level, so every black box is the same height.
-     .hdr-N sets the left border — wider the smaller the header, which is what indents it.
-     The header element inside is not touched: no margins, no line-height, no alignment. */
+  /* THE HEADER WRAPPER OWNS THE BOX. .hdr sets the height. */
   .hdr {
     height: var(--hdr-h);
     display: flex;
@@ -70,29 +56,17 @@
     margin-left: calc(var(--gutter) * -1);   /* border starts at the screen edge */
     padding-left: .5rem;
   }
-  /* THE BLACK LIVES ENTIRELY IN THE GUTTER AND NEVER LEAVES IT. A header's text lands at most
-     on the content line, never past it — these hang LEFT of the content, they do not indent into
-     it. So the widest a border may be is the gutter itself, less the padding. */
-  /* The category rule GROWS WITH THE GUTTER, because it lives in it. Derived from --gutter rather
-     than given its own breakpoints, so the invariant above holds by construction at every width:
-     the bar is always the gutter less 26px, which is always less than the gutter less the .5rem
-     padding, so it can never reach the content line no matter how the gutter is retuned.
-     Stays stubby at 10px through mobile and small tablet (gutter <= 36px, i.e. up to ~720px wide),
-     then opens out — ~46px on a 1440px laptop, reaching its 70px ceiling exactly as the gutter
-     tops out. Same clamp() idiom as the type scale, so the page still changes uniformly. */
+  /* THE BLACK LIVES ENTIRELY IN THE GUTTER AND NEVER LEAVES IT. */
+  /* The category rule GROWS WITH THE GUTTER, because it lives in it. */
   .hdr-1 { border-left: 4px solid var(--ink); margin-bottom: var(--space-5); }
   .hdr-2 { border-left: var(--rule-cat) solid var(--ink); }
   .hdr > * { margin: 0; }
 
-  /* No max-width. --measure is 64ch, a READING width for mono body text, and this is a directory
-     listing set in display serif — a long site name wrapped early against a prose measure while
-     the desktop viewport sat half empty. The gutter already holds the page off the edge. */
+  /* No max-width. --measure is 64ch, a READING width for mono body text, and this is a directory listing set… */
   #directory { padding: var(--space-7) var(--gutter) var(--space-9); }
   #directory[hidden] { display: none; }
 
-  /* A city is a divider and a quiet label, not a headline. It was set in the display serif at
-     the same size as the site names, so it read as another clickable thing — and there is nothing
-     to click: we do not serve a directory per city yet. Mono, and it stops pretending. */
+  /* A city is a divider and a quiet label, not a headline. */
   .place-block + .place-block {
     margin-top: var(--space-7);
     border-top: 1px solid var(--border-faint);
@@ -106,8 +80,7 @@
     text-transform: uppercase;
     color: var(--text-strong);
   }
-  /* A solid rule hanging left of the label. The longer the bar, the higher the header — the
-     hierarchy is a length you can see at a glance rather than a font size you have to compare. */
+  /* A solid rule hanging left of the label. */
 
   .rows {
     display: grid;
@@ -148,8 +121,7 @@
   .also { color: var(--ink-faint); }
 
   @media (max-width: 34rem) {
-    /* Too narrow for two columns: the category becomes a heading over its names, which keeps
-       the same reading order rather than inventing a second layout. */
+    /* Too narrow for two columns. */
     .rows { grid-template-columns: 1fr; row-gap: var(--space-2); }
     .cat { padding-top: var(--space-3); }
     .items { margin-bottom: var(--space-3); }
@@ -172,14 +144,7 @@
 <body>
 <nav id="directory"></nav>
 
-<!-- THE LISTING, AS HTML FRAGMENTS. Not a Liquid loop and not a build product: these are ordinary
-     <template> elements, the browser's own template syntax, cloned once per row at runtime.
-
-     The point of this whole apparatus is that you can publish shitty source files and get a
-     website with no build. So this page IS the source. It is served exactly as committed, and it
-     interprets itself when it loads. Liquid's job here is includes — which is how an iframe gets
-     composed — and iteration is HTML's job, because HTML already has a way to say "this shape,
-     repeated". -->
+<!-- THE LISTING, AS HTML FRAGMENTS. -->
 <template id="t-place">
   <section class="place-block">
     <div class="hdr hdr-1"><h2 class="place-name"></h2></div>
@@ -205,12 +170,7 @@
 <script type="module">
   import { entryParts } from "/directory.mjs";
 
-  // BIND TO THE PAGE AND INTERPRET IT. That is the whole job. This file is served exactly as it
-  // was committed — no build ran, nothing was pre-rendered, and there is no artifact anywhere.
-  // Publishing here means committing a source file.
-  //
-  // Iteration is HTML's: <template> cloned per row. The data is data. Nothing here reimplements a
-  // templating language to do what the browser already does.
+  // BIND TO THE PAGE AND INTERPRET IT. That is the whole job.
   const nav = document.getElementById("directory");
   const eyebrow = document.getElementById("eyebrow");
   eyebrow.textContent =
@@ -256,8 +216,7 @@
       nav.append(p);
     }
   } catch {
-    // Origin unreachable, or no data. The masthead stands by — a page that says less rather than
-    // a page that lies.
+    // Origin unreachable, or no data. The masthead stands by — a page that says less rather than a page that lies.
     eyebrow.textContent = "Please Stand By.";
   }
 </script>

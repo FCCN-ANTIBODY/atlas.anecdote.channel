@@ -1,33 +1,4 @@
-// bin/snapshot.mjs — THE SIGNED SNAPSHOT (civic-node #71, "real at one time"; CONSTITUTION.md "My
-// record is one record, reachable or not"). What this Atlas serves live, what it exports, and what
-// a carried copy of it shows are the same registries — and when it is not being fetched (darkness,
-// distance, a thumb drive), the signed snapshot IS the truthful record: stale-dated, honest about
-// its date, never a freshness it did not stamp.
-//
-// THE SIGNING TARGET (the #71 decision, recorded in notes/snapshot.md): one attested Ed25519
-// envelope over the registries' INLINE CONTENT — each file riding verbatim with its own content-id
-// (defaultHash over its bytes), the whole envelope carrying the stamped `at`. Content-bound, not
-// code-bound: the signature proves these exact bytes were this Atlas's record at that moment. The
-// git-enough tree hash remains a compatible *additional* address the offline origin can compute
-// over the same carried files when it lands them in repo-world (#73) — it needs no second signature.
-//
-// The signer is the Atlas's LEDGER signer — the same identity that already attests the dump and the
-// atlas-of-atlases index (keys/dump-signer.pk8, gitignored; public fingerprint at keys/dump.fpr).
-// One identity family for every signed public surface; no new key class.
-//
-//   bin/snapshot                       # export: sign the record -> snapshot.json (served at /snapshot.json)
-//   bin/snapshot verify --file F [--signer key:sha256:…]
-//   bin/snapshot ingest --file F [--signer key:sha256:…]   # keep a carried copy, never older-over-newer
-//   bin/snapshot compare --a F1 --b F2                     # which of two copies of one canon is newer
-//
-// Verify-from-anyone / trust-decides-action: `ok` means the signature and every content-id check out
-// (anyone can run this, no secrets); `trusted` means the signer is one YOU pinned (--signer, or the
-// ingest store's remembered fingerprint). Ingest REFUSES an older stamp over a kept newer one — a
-// carried copy may be stale, but staleness is honest, never hidden, and never regresses.
-//
-// Env (ATLAS_* overrides): ATLAS_DUMP_KEY (the ledger signer), ATLAS_SNAPSHOT_OUT (default
-// snapshot.json), ATLAS_SNAPSHOT_FILES (comma list overriding the declared default set),
-// ATLAS_SNAPSHOTS (the ingest keep, default _data/snapshots).
+// THE SIGNED SNAPSHOT (civic-node #71, "real at one time"; CONSTITUTION.md "My record is one record, reachable…
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -38,9 +9,7 @@ import { loadOrCreateSigner } from "./dump.mjs";
 const te = new TextEncoder();
 const SCHEMA = "atlas.snapshot/v1";
 
-// the record: every registry this Atlas keeps and every open ledger/surface it derives — the same
-// list the CONSTITUTION means by "my own registry and the surfaces I derive from it". Present-only;
-// what is absent is NAMED in the snapshot, never silently missing.
+// the record: every registry this Atlas keeps and every open ledger/surface it derives.
 export const DEFAULT_FILES = [
   "_data/tells.yml", "_data/piles.yml", "_data/needs.yml", "_data/atlases.yml", "_data/requests.yml",
   "_data/hearsay-piles.yml", "_data/antidotes.yml", "_data/tee-ledger.json", "_data/flush-ledger.json",
@@ -109,8 +78,7 @@ export async function runIngest(root, opts = {}) {
   const keptPath = path.join(dir, `${snapshot.atlas}.json`);
   if (existsSync(keptPath)) {
     const kept = JSON.parse(readFileSync(keptPath, "utf8"));
-    // the pin is whatever we accepted first (trust-on-first-contact); a different signer never
-    // silently replaces the canon we hold — that is a trust decision, not an ingest.
+    // the pin is whatever we accepted first (trust-on-first-contact).
     if (kept.snapshot?.sig?.by !== snapshot.sig?.by)
       throw new Error(`snapshot ingest: REFUSED — signed by ${v.by}, but the kept copy of '${snapshot.atlas}' is signed by ${kept.snapshot?.sig?.by} (a new canon is a decision, not an ingest)`);
     const c = compareSnapshots(kept.snapshot, snapshot);
