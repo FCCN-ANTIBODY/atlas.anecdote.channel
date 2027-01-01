@@ -1,7 +1,4 @@
-# DECLARED, BOUNDED CUSTODY (rework slice 5, civic-node#61; the posture is civic-node
-# docs/TENANCY.md → "The collapse"). Every secret a workflow in this repo may read is declared
-# here; every ssh signing namespace is declared here. bin/check-custody enforces both in CI —
-# an undeclared secret-read or namespace fails the build.
+# DECLARED, BOUNDED CUSTODY (rework slice 5, civic-node#61; the posture is civic-node docs/TENANCY.md →…
 
 secrets:
   - name: ATLAS_SIGNER_KEY
@@ -18,6 +15,4 @@ secrets:
     holder: "repo secret, read only by hearsay-provision.yml (dispatch = the consent gesture)"
 
 namespaces: []
-# This repo's registration commits are signed via git's ssh signing (gpg.format=ssh), not
-# `ssh-keygen -Y` namespaces — no signing namespace is in use here; a first one must be
-# declared above before it will pass the checker.
+# This repo's registration commits are signed via git's ssh signing (gpg.format=ssh), not `ssh-keygen -Y` namespaces.

@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Stylesheet for the published map. Its purpose is intentionality: opening the
-  raw map.xml directly in a browser renders this human-readable view, signalling
-  exactly how the document is meant to be leveraged. Atlas itself parses the XML.
--->
+<!-- Stylesheet for the published map. -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:output method="html" encoding="UTF-8" indent="yes"/>
 

@@ -1,51 +1,4 @@
-// bin/hearsay.mjs — THE ATLAS-OWNED HEARSAY PILE (civic-node #91). bin/custody plans stand-in
-// custody for polls whose OWNER is findable; what it can't seal degrades to archiveOnly — the
-// dead-end this turns live. A direct-drop ballot with no Tell, no fronted poll, and no findable
-// owner is a SHADOW QUESTION: a question known only because we hold answers to it. Here the Atlas
-// itself becomes the keeper — data-pile `pile-new --keygen` (Computer posture: the identity is the
-// new pile repo's own PILE_AGE_IDENTITY secret), operated exactly like any other keeper, no
-// deviations — transient by intent, deflated losslessly to the archive when it goes quiet.
-//
-// Two halves, and only one ever acts:
-//
-//   plan (default) — read custody-plan.json's archiveOnly + the drop archive, and write
-//     hearsay-plan.json: each ownerless (pile,poll) that rose to custody but could not be sealed,
-//     with the EXACT provisioning gesture spelled out. needs:"judge" — this script never
-//     provisions. HONEST DEFAULTS FIRE NOTHING: no custody plan, no candidates.
-//
-//   record — the post-consent registration: after a judge/human ran the provisioning gesture
-//     (or .github/workflows/hearsay-provision.yml did, on a dispatch = the consent), append the
-//     new pile to the PUBLIC KEYRING _data/hearsay-piles.yml. The keyring holds no secrets:
-//     the pile's age RECIPIENT is the postable face of its key — derived from the secret,
-//     useless for reading. Proof of possession is a REVEAL (data-pile bin/prove), never a
-//     surrender; keys are minted fresh per pile, never derived from a master.
-//
-//     MANY DOORS, ONE TANK: several questions may share one kept pile. A keyring row is a DOOR
-//     — the question, in the open, routing what answers it — and recording a door on an id the
-//     keyring already keeps JOINS that tank, inheriting its recipient/repo (omit --recipient).
-//     Every door on a tank names the same recipient; a mismatch is refused, never rewritten.
-//
-//   front — RE-PUBLICATION under our own signature (the CONSTITUTION's fronting clause): mint
-//     the constellation's own fronted-poll artifact (anecdote.atlaspoll/v1, byte-compatible
-//     with composer/atlaspoll.mjs) for a question the keyring keeps — fronts = this Atlas,
-//     age_recipient = the keep's public recipient — signed by the front signer
-//     (keys/front-signer.pk8, gitignored; public fingerprint at keys/front.fpr, the
-//     dump-signer pattern) and held in _data/atlaspolls.json. The signed question travels:
-//     dropped at any peer Atlas, their EXISTING custody machinery can now seal stand-in piles
-//     back toward this keep (the absent-owner path, with us as the reachable owner). Ed25519
-//     is deterministic, so re-fronting the same door re-produces the same artifact.
-//
-//   bin/hearsay                      # plan: write hearsay-plan.json (for a judge)
-//   bin/hearsay record --id ID --pile PILE --poll POLL --scope SCOPE \
-//     --repo-url URL --recipient age1… [--question TEXT]   # new tank
-//   bin/hearsay record --id KEPT-ID --pile PILE --poll POLL [--scope --question]  # join a tank
-//   bin/hearsay front --pile PILE --poll POLL [--license TERMS]
-//
-// Env (ATLAS_* overrides): ATLAS_CUSTODY_PLAN (default custody-plan.json), ATLAS_HEARSAY
-// (default _data/hearsay-piles.yml), ATLAS_HEARSAY_OUT (default hearsay-plan.json),
-// ATLAS_ATLASPOLLS (default _data/atlaspolls.json), ATLAS_FRONT_KEY (default
-// keys/front-signer.pk8), ATLAS_ARCHIVE (default _data/drop-archive), ATLAS_PILE_OWNER (the
-// GitHub owner the provisioning gesture would create pile repos under; narration only).
+// THE ATLAS-OWNED HEARSAY PILE (civic-node #91).
 
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -77,14 +30,10 @@ export function runHearsayPlan(root, opts = {}) {
   const self = selfId(root);
   const custody = readJson(custodyPath, null);
   const kept = readKeyring(keyringPath);
-  // only LIVE doors home a question: a deflated/torn-down keep is retired, so a fresh wave of
-  // ballots for the same question rises again into a NEW tank (the stone skips).
+  // only LIVE doors home a question.
   const keptQuestions = new Set(kept.filter((k) => (k.status || "live") === "live").map((k) => `${k.pile}/${k.poll}`));
 
-  // The candidates are exactly custody's archiveOnly rows: they ROSE (mass or scope-fit — the same
-  // honest thresholds; nothing here re-lowers them) but no owner could be found or sealed to.
-  // The judge picks a gesture per candidate: JOIN a live tank in the same scope (a new door on an
-  // existing keep — the retirement-cohort heuristic), or PROVISION a fresh tank; then FRONT it.
+  // The candidates are exactly custody's archiveOnly rows: they ROSE.
   const liveTanks = [...new Map(kept.filter((k) => (k.status || "live") === "live").map((k) => [k.id, k])).values()];
   const plan = [], already = [];
   for (const c of custody?.archiveOnly || []) {
@@ -169,8 +118,7 @@ export async function frontQuestion(root, { pile, poll, license, keyring, out, k
   const signed = await attest(unsigned, signer);
   writeFileSync(path.join(path.dirname(kp), "front.fpr"), signer.fingerprint + "\n"); // the public half rides beside the key
 
-  // Hold it with the fronted polls we hold from anyone else; replace only OUR OWN prior front of
-  // this same question (Ed25519 is deterministic, so a re-front replaces with identical bytes).
+  // Hold it with the fronted polls we hold from anyone else; replace only OUR OWN prior front of this same question.
   const held = existsSync(outPath) ? JSON.parse(readFileSync(outPath, "utf8")) : [];
   const rest = held.filter((f) => !(f?.pile === pile && f?.poll === poll && f?.sig?.by === signer.fingerprint));
   rest.push(signed);

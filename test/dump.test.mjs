@@ -1,8 +1,4 @@
-// Unit: the Atlas dump — the canon as one signed artifact. The two calls it makes: `listed` from renewal
-// freshness (the lease; same-key rule), `anchored` — an OBSERVATION, never a gate — from ONE point test
-// of a member's DECLARED anchor against the Atlas's own shape (membership is the declared filing). The call it refuses: polygon-vs-polygon containment — THE WATERSHED
-// RULE says every listed shape ships and bisects no matter where its center lives, and no rounding sliver
-// can exile a member. Run: node test/dump.test.mjs
+// Unit: the Atlas dump — the canon as one signed artifact.
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -102,8 +98,7 @@ async function scratchAtlas() {
   ok(dump.memberIds.length === dump.members.length && dump.memberIds.every((id, i) => dump.members[i].id === id),
      "memberIds is the SET at a glance, aligned with the members");
 
-  // THE WATERSHED RULE, exercised: a body standing at [70,50] — inside colorado, inside the spill —
-  // bisects into the watershed whose center lives outside any line we would draw.
+  // THE WATERSHED RULE, exercised: a body standing at [70,50] — inside colorado, inside the spill.
   const hit = dump.members.filter((m) => contains(m.artifact.polygons, [70, 50])).map((m) => m.artifact.constituency);
   ok(hit.includes("watershed-p"), "a body inside the spill bisects INTO the watershed regardless of its center");
 
@@ -112,8 +107,7 @@ async function scratchAtlas() {
   ok(JSON.stringify(again.dump.memberIds) === JSON.stringify(dump.memberIds), "same intake → same set, same order");
 }
 
-// 7. cross-repo, guarded: the REAL tell-compiled colorado-4 flows through intake; the REAL client
-// (composer/bisect.mjs) verifies the dump signature and bisects the dump's shapes.
+// 7. cross-repo, guarded: the REAL tell-compiled colorado-4 flows through intake; the REAL client.
 {
   const tellRepo = path.resolve(ROOT, "../tell.anecdote.channel");
   const sibling = path.resolve(ROOT, "../anecdote.channel/composer");
@@ -128,16 +122,13 @@ async function scratchAtlas() {
     const { verifyBoundary, bisect } = await import(path.join(sibling, "bisect.mjs"));
     const { verifyAttestation } = await import(path.join(sibling, "sign.mjs"));
 
-    // Always: the REAL client verifies the COMMITTED artifact and bisects it — no key needed. This is the
-    // cross-repo agreement check (composer/bisect.mjs and our vendored core accept the very same bytes).
+    // Always: the REAL client verifies the COMMITTED artifact and bisects it — no key needed.
     const vb = await verifyBoundary(c4);
     const placed = await bisect([-103.5, 39.5], [c4]);
     ok(vb.ok && placed.length === 1 && placed[0].constituency === "colorado-4",
        "the REAL client verifies the committed colorado-4 and bisects the eastern plains into it");
 
-    // The LISTING leg needs a renewal from the artifact's OWN key. It runs only when this workspace holds a
-    // boundary key whose fingerprint matches the committed signer — a re-key leaves the old local key behind,
-    // so we skip honestly rather than sign a mismatched renewal the same-key rule would (correctly) reject.
+    // The LISTING leg needs a renewal from the artifact's OWN key.
     const tellKeyPath = path.join(tellRepo, "keys/boundary-signer.pk8");
     const tellKey = existsSync(tellKeyPath) ? await loadOrCreateSigner(tellKeyPath) : null;
     if (tellKey && tellKey.fingerprint === c4.sig.by) {
@@ -146,8 +137,7 @@ async function scratchAtlas() {
       const { dump } = await buildDump(dir, { windowDays: 90, now: NOW });
       ok((await verifyAttestation(dump, {})).ok, "the REAL client verifies the dump's signature (vendored core and composer agree)");
       const m = dump.members.find((x) => x.artifact.constituency === "colorado-4");
-      // colorado-4 DOES declare an anchor now; `anchored` is null here only because this dump holds no self
-      // shape to test the declared point against (buildDump: self && center ? contains : null).
+      // colorado-4 DOES declare an anchor now.
       ok(!!m && m.anchored === null, "the real colorado-4 is LISTED off its real-key renewal (anchored null — this dump holds no self shape to test the anchor against)");
     } else {
       console.log("  ok: (list leg SKIPPED — no local tell key matching the committed signer" + (tellKey ? "; re-keyed" : "") + ")");

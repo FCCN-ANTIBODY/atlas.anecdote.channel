@@ -1,16 +1,6 @@
 name: "Maintain · prune pile history"
 
-# Housekeeping for the "retain + periodic prune" custody choice, as a TEMPLATE. Pile
-# branches are append-only signed-commit logs; left alone they grow forever. The whole
-# of the work — archive the intact pile-signed history to archive/<branch>@<date>, then
-# reset the live ref to a single fresh snapshot — lives in the reusable
-# `prune-pile-history` composite action (.github/actions/prune-pile-history), which
-# never invalidates a signature (see that action's prune.sh header).
-#
-# This workflow just wires it up against Atlas's own pile/** namespace. A workspace that
-# holds its own pile branches can `uses: ./atlas/.github/actions/prune-pile-history`
-# the same way and point branch-pattern/archive-prefix/identity at its own custody.
-# Triggers are yours: the monthly cron below is Atlas's cadence — change or drop it.
+# Housekeeping for the "retain + periodic prune" custody choice, as a TEMPLATE.
 
 on:
   schedule:

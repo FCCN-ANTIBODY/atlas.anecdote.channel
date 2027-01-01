@@ -1,8 +1,4 @@
-// Unit: the signed snapshot (bin/snapshot.mjs, civic-node#71 "real at one time"). The export signs
-// exactly the record served — inline content, per-file content-ids, a stamped date, absences named —
-// under the one ledger signer; verify is from-anyone with the ok/trusted split; ingest keeps both
-// dates (staleness honest), never replaces newer with older, and never swaps canons (a different
-// signer) without the operator's hand. Run: node test/snapshot.test.mjs
+// Unit: the signed snapshot (bin/snapshot.mjs, civic-node#71 "real at one time").
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";

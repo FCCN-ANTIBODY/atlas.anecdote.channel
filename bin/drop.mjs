@@ -1,35 +1,4 @@
-// bin/drop.mjs — THE BALLOT DROP DOOR (forward-first). Receives hand-carried ballots, verifies them
-// FROM ANYONE, dedups by content-id, and routes each into one of three fates (CONSTITUTION.md "I accept
-// hand-carried ballots at one signed door, and I judge none of them"; notes/ballot-door.md; civic-node
-// #86). bin/dump one more floor: where dump hydrates boundaries and atlas-index hydrates peers, this
-// RECEIVES ballots and keeps them content-addressed.
-//
-// FORWARD-FIRST IS THE WHOLE OF THIS SLICE. Custody — standing up a stand-in ballot-box pile — is #86
-// Slice 3, lives behind a judge, and is deliberately NOT here. This never judges a ballot's genuineness
-// (witness, not judge) and never provisions a pile.
-//
-//   turnIn         — the pile is listed here (a Tell I list fronts it) AND the ballot arrived (its scope
-//                    is one I serve) AND the poll is still live: stage it for turn-in.
-//   shrugQuellBack — a known quell retires the poll (a terminal author quell; host quells lose to my own
-//                    live listing): do not ingest, hand the quell(s) back to the carrier. Dormant until
-//                    the quell registry (_data/quells.json) and poll-author map exist — freshness/#85.
-//   floodOnward    — everything else still alive: keep it, content-addressed, at
-//                    _data/drop-archive/<scope>/<poll>/<id>.json (this write IS the dedup — arrival
-//                    behavior) and queue a ONE-HOP forward to the peer Atlases in _data/atlases.yml.
-//                    Never dropped.
-//
-// Verify-from-anyone: the vendored attestation core byte-mirrors composer/sign.mjs (same as bin/dump.mjs
-// and bin/atlas-index.mjs), so a ballot's content-id here equals composer/ballot.mjs's ballotId. The
-// friend-list "whether to act" decision is not this door's business; this door keeps + routes.
-//
-//   bin/drop        # read the inbox, resolve, write drops.json + the content-addressed archive
-// Env (ATLAS_* overrides, the code-vs-data split — see .github/actions/drop):
-//   ATLAS_DROP_IN   inbox JSON: { ballots:[...], quells?:[...] } or a bare [ ...ballots ]  (default _data/drop-inbox.json)
-//   ATLAS_QUELLS    signed-quell JSON array                                                (default _data/quells.json, optional)
-//   ATLAS_POLL_AUTHORS  { "<pile>/<poll>": "<author fingerprint>" } for terminal author quells (default _data/poll-authors.json, optional)
-//   ATLAS_PILES / ATLAS_TELLS / ATLAS_ATLASES   the registries                             (default _data/*.yml)
-//   ATLAS_DROP_OUT  the fate manifest                                                      (default drops.json)
-//   ATLAS_ARCHIVE   the content-addressed keep                                             (default _data/drop-archive)
+// THE BALLOT DROP DOOR (forward-first).
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -173,9 +142,7 @@ export async function runDrop(root, opts = {}) {
   const idOf = new Map([...seen.values()].map((e) => [e.ballot, e.id]));
   const ballots = [...seen.values()].map((e) => e.ballot);
 
-  // a listing exists (for freshness + "known door") only for a pile I actually list; my own live
-  // listing is dated `at`, so a stale host quell for my door loses to it (a terminal author quell
-  // still ends the question). Per (pile,poll) the ballots touch.
+  // a listing exists (for freshness + "known door") only for a pile I actually list.
   const listings = [];
   const seenPoll = new Set();
   for (const b of ballots) {

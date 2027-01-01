@@ -1,27 +1,4 @@
-// bin/custody.mjs — THE STAND-IN CUSTODY DECISION (civic-node #86 Slice 3). The drop door
-// (bin/drop.mjs) FLOODS + archives ballots it can't home. This is the gated question of whether an
-// un-homed poll has accumulated enough to deserve a STAND-IN ballot-box pile — and it only ever
-// PLANS. It never provisions: standing up the pile (data-pile bin/pile-new --provisioner, signing the
-// delivery manifest) is the deferred imperative step, and it is done on a JUDGE's or a human's
-// consent, never by this script and never unattended.
-//
-// The trigger (all must hold):
-//   no live door  — the pile is not one I list (the drop door already flooded it; it is un-homed).
-//   held fronted poll — I hold a verifiable anecdote.atlaspoll/v1 for this (pile,poll) (#87). It is
-//                   what tells me WHO the owner is (custody must seal to the owner's age recipient,
-//                   which data-pile forbids a provisioner from holding) and who authored it.
-//   mass OR scope-fit — either enough un-homed ballots have accumulated (mass >= ATLAS_CUSTODY_MASS)
-//                   OR the poll's scope is one I claim a boundary for (ATLAS_CUSTODY_SCOPES).
-//
-// HONEST DEFAULTS FIRE NOTHING. Mass defaults to Infinity and claimed-scopes defaults to empty, so
-// custody-plan.json is empty until an operator sets a policy — the open "mass vs scope-fit" question
-// is thus POLICY, not a hard-coded pick. And a poll that rises but whose fronted poll carries NO age
-// recipient can't be sealed: it degrades to archive-only (recorded, never silently custodied).
-//
-//   bin/custody     # read the archive + fronted polls, write custody-plan.json (a plan for a judge)
-// Env (ATLAS_* overrides): ATLAS_CUSTODY_MASS (int), ATLAS_CUSTODY_SCOPES (comma list),
-//   ATLAS_LINEAGE (comma list of trusted Atlas fingerprints), ATLAS_ARCHIVE, ATLAS_ATLASPOLLS,
-//   ATLAS_PILES, ATLAS_CUSTODY_OUT.
+// THE STAND-IN CUSTODY DECISION (civic-node #86 Slice 3).
 
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -48,7 +25,6 @@ function readJson(p, fallback) { return existsSync(p) ? JSON.parse(readFileSync(
 function envList(v) { return (v || "").split(",").map((s) => s.trim()).filter(Boolean); }
 
 // walk the content-addressed archive: <archive>/<scope>/<poll>/<id>.json -> the kept ballot objects.
-// (exported: bin/hearsay.mjs and bin/tee.mjs read the same keep.)
 export function readArchive(dir) {
   const out = [];
   if (!existsSync(dir)) return out;
@@ -85,9 +61,7 @@ export async function runCustody(root, opts = {}) {
   const self = { id: scalar(selfYml, "id") || "atlas" };
 
   const listedPiles = new Set(readItems(existsSync(pilesPath) ? readFileSync(pilesPath, "utf8") : "").map((x) => x.id).filter(Boolean));
-  // Questions the hearsay keyring keeps LIVE are homed — in a pile this Atlas itself owns. Without
-  // this, our own self-fronted atlaspoll (bin/hearsay front) would raise our own kept question back
-  // into a stand-in plan every run — a self-loop a judge could double-provision.
+  // Questions the hearsay keyring keeps LIVE are homed — in a pile this Atlas itself owns.
   const keptQuestions = new Set(readItems(existsSync(keyringPath) ? readFileSync(keyringPath, "utf8") : "")
     .filter((k) => (k.status || "live") === "live" && k.pile && k.poll).map((k) => `${k.pile}/${k.poll}`));
   const fronted = readJson(atlaspollsPath, []);

@@ -1,21 +1,5 @@
 #!/usr/bin/env bash
-# One-time Atlas operator setup for the peer-discovery signer. Generates the single key
-# the peer-registration gesture needs (register-peer.yml / bin/register-atlas), stores its
-# PRIVATE half as the repo secret ATLAS_SIGNER_KEY, publishes the PUBLIC half for peer
-# Atlases to pin, and commits that public material.
-#
-# There is no GitHub App: this is an ordinary SSH signing key an operator holds. It is the
-# Atlas analogue of a Tell's delivery signer (keys/tell.fpr), one tier up: a Tell signs its
-# registration WITH an Atlas; an Atlas signs its registration as a peer OF another Atlas.
-# Re-running refuses to clobber an existing committed signer unless --force (a new signer
-# means every peer that pinned the old fingerprint must re-pin — see keys/README.md).
-#
-#   bin/atlas-bootstrap [--force] [--no-secrets] [--no-commit]
-#     --force        rotate even if keys/atlas.pub already exists (peers must re-pin)
-#     --no-secrets   skip `gh secret set` (just print what to set, for manual/CI setup)
-#     --no-commit    generate + publish locally but don't git commit/push
-#
-# Requires: ssh-keygen, git. `gh` only when actually setting the secret.
+# One-time Atlas operator setup for the peer-discovery signer.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"

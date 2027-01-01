@@ -1,7 +1,4 @@
-// Unit: the archivist tee (bin/tee.mjs, civic-node#91 "flush = a presumed PR" / #94 "Atlas
-// forwards dumb and fast"). Honest default fires nothing (empty registry); every registered
-// antidote gets everything; the open ledger chains and remembers, so a re-run tees only what's
-// new; bundles are loose mail in the intake door's shape. Run: node test/tee.test.mjs
+// Unit: the archivist tee (bin/tee.mjs, civic-node#91 "flush = a presumed PR" / #94 "Atlas forwards dumb and fast").
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";

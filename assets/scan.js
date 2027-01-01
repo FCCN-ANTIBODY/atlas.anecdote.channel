@@ -1,55 +1,23 @@
 // Atlas hub-fill landing — the scanner side of the baked locator QR.
-//
-// A node's data-filled widget (atlas/bin/widget) bakes a QR carrying a GEO-LESS stem:
-//
-//     https://atlas.anecdote.channel/?node=<atlas>&home=<scope>
-//
-// This script runs on that landing. It fills the SCANNER's US state and sends the scan on to
-// the per-state directory host:
-//
-//     <node>.<state>.anecdote.channel
-//
-// It only acts when a `node` is present — a plain visit to atlas.anecdote.channel is the
-// directory homepage (assets/atlas.js renders it), untouched. When this DOES take over it
-// removes #atlas first, so atlas.js no-ops (its init bails when #atlas is gone) and the
-// directory never flashes behind a scan.
-//
-// Resolution is loose BY DESIGN — we never geo-block this layer. The scan resolves only when
-// the scanner's state is known AND matches the node's home `scope`; anything else (state
-// unknown, or an out-of-state scan) lands on the missing-in-state page rather than a guessed
-// subdomain that would 404. That page is the auto-marketing surface for a scan that found the
-// idea before the idea reached the scanner's state.
-//
-// Where the scanner's state comes from: today it arrives explicitly (`?state=`, e.g. used in
-// testing or injected at the edge) or via `window.__ANECDOTE_GEO_STATE` (a global a geo edge
-// snippet may set). The first-party production fill — a Cloudflare Worker on the apex reading
-// `request.cf.regionCode` and 302-ing before the request ever reaches Pages — is the documented
-// next step (see "H. Hub geo-fill" in civic-node's OPEN-QUESTIONS.md). Until it is wired, real
-// scans land on the missing-in-state page, which is exactly the marketing default we want.
 
 (function () {
   "use strict";
 
   var LABEL = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/; // one DNS label, lowercased
 
-  // The constellation's registrable apex is the last two labels of whatever host this hub is
-  // served from (atlas.anecdote.channel -> anecdote.channel), so the same script fills
-  // correctly on any *.anecdote.channel hub.
+  // The constellation's registrable apex is the last two labels of whatever host this hub is served…
   function deriveApex(hostname) {
     var parts = String(hostname || "").split(".").filter(Boolean);
     return parts.slice(-2).join(".");
   }
 
-  // Normalize a US-state token to the lowercase DNS label used as the <state> segment. Loose:
-  // trims, lowercases, spaces -> hyphens. Returns "" for anything that can't be one clean DNS
-  // label, so a junk value can never build a host.
+  // Normalize a US-state token to the lowercase DNS label used as the <state> segment.
   function stateSlug(raw) {
     var s = String(raw == null ? "" : raw).trim().toLowerCase().replace(/\s+/g, "-");
     return LABEL.test(s) ? s : "";
   }
 
-  // The baked stem the QR carries. A stem may be multi-label (a journal's <journal>.<atlas>);
-  // every label must be a clean DNS label or the whole stem is rejected.
+  // The baked stem the QR carries.
   function nodeStem(raw) {
     var s = String(raw == null ? "" : raw).trim().toLowerCase();
     if (!s) return "";
@@ -70,14 +38,7 @@
     return proto + "//" + stem + "." + state + "." + apex + "/";
   }
 
-  // Decide where a scan goes:
-  //   {action:"none"}                       not a scan landing (no usable node) -> directory
-  //   {action:"redirect", url}              state resolves to the node's home -> send it on
-  //   {action:"missing", node, home, state} unknown/out-of-state -> the marketing page
-  // Redirect only when the scanner's state matches the node's home `scope` (or no home was
-  // carried). Portability — a directory resolving in more than its home state — is a later step
-  // (see "H. Hub geo-fill" in civic-node's OPEN-QUESTIONS.md); until then an out-of-state scan is
-  // missing-in-state, never a 404 guess.
+  // Decide where a scan goes: {action:"none"} not a scan landing.
   function route(opts) {
     var stem = nodeStem(opts.node);
     if (!stem) return { action: "none" };

@@ -1,30 +1,4 @@
-// bin/atlas-index.mjs — THE ATLAS-OF-ATLASES INDEX: the peers this Atlas knows, as one signed, served,
-// catchable artifact (notes/atlas-roadmap.md, item 3; notes/boundary-canon.md "discovery is a walk"). It is
-// bin/dump one floor up — where the dump hydrates _data/boundaries/ into boundaries.json (the shapes a phone
-// bisects), this hydrates _data/atlases.yml (the peer directory bin/register-atlas populates) into
-// atlases.json: the leased index the client's "fetch the world" walks to reach every Atlas's boundaries.json.
-//
-// THE APEX IS A REFERENCE ROOT, NOT A REGISTRY. Any Atlas can serve this; the "apex" is just whichever node
-// most walks happen to start from — a courier of its neighbors' addresses, never an authority over them.
-// So this builder makes exactly ONE promise and refuses the tempting others:
-//   relays  — every peer entry is carried VERBATIM (id/name/url/repo/scope/signer/reports). The Atlas
-//             witnesses its directory; it does not rank, dedupe by geography, or resolve disagreements.
-//             `signer` rides along untouched so a catcher can later pin it and verify that peer's own dump.
-//   leases  — freshness is computed from an OPTIONAL per-entry `renewed:` date (the peering gesture's
-//             heartbeat): a date past the window lands in `expired` (recorded, never silently dropped); an
-//             entry with no date is LISTED on presence with `stale: null` (honest absence — the directory
-//             membership is the git-merged consent; the date is an additive refinement). The index also
-//             stamps its OWN `at`, so a stale atlases.json shows its age the way boundaries.json does.
-//   (refused) — no transitive federation (one hop, matching _data/atlases.yml's own doctrine), no authority
-//             ordering, no laundering a peer's say-so into this Atlas's own observations. Additive only:
-//             holding two Atlases' indexes gives you more of the map, never a contradiction to resolve.
-//
-// The whole index is attested by this Atlas's LEDGER signer (keys/dump-signer.pk8, gitignored; public
-// fingerprint at keys/dump.fpr) — the same identity that signs boundaries.json, so a catcher pins one
-// fingerprint for everything this Atlas publishes. The Atlas signs its LEDGER, never the truth of a peer.
-//
-//   bin/atlas-index build [--window-days N]   # compose + sign + write atlases.json (the served index)
-//   bin/atlas-index fpr                        # print the ledger signer's public fingerprint
+// THE ATLAS-OF-ATLASES INDEX: the peers this Atlas knows, as one signed, served, catchable artifact.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -83,7 +57,6 @@ export async function loadOrCreateSigner(keyPath, { create = false } = {}) {
 }
 
 // ---- the peer-directory reader: _data/atlases.yml is a flat YAML list of scalar-only maps -----------------
-// (register-atlas emits exactly these keys; we keep the dependency surface at zero, the boundaries.mjs way).
 const FIELDS = ["id", "name", "url", "repo", "scope", "signer", "reports", "renewed"];
 export function readPeers(yml) {
   const strip = (s) => { const q = s.replace(/\s+#.*$/, "").trim(); return q.replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1"); };
@@ -122,8 +95,7 @@ export async function buildIndex(root, { windowDays = 90, now } = {}) {
   for (const p of peers) {
     const entry = {};
     for (const f of FIELDS) if (p[f] !== undefined && f !== "renewed") entry[f] = p[f];
-    // the lease: a `renewed` date past the window drops from the listing (recorded); no date → listed,
-    // stale: null (present, undated). Never a silent disappearance — the punishment test, honored.
+    // the lease: a `renewed` date past the window drops from the listing (recorded); no date → listed, stale: null.
     if (p.renewed) {
       const fresh = (new Date(at) - new Date(p.renewed)) <= windowDays * 86400_000;
       if (!Number.isFinite(new Date(p.renewed).getTime())) { entry.renewed = null; entry.stale = null; }

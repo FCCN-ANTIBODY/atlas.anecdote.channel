@@ -1,9 +1,4 @@
-// Unit: the retirement of a keep (bin/retire.mjs, civic-node#91 lifecycle). Quiet is read from
-// the OPEN TEE LEDGER (arrival dates), never from ballot timestamps; honest defaults read
-// nothing as quiet; the default-hold guard (#94) refuses to evict into a hole; deflate is
-// lossless (files MOVE, whole, to archived/) and the report speaks only log bands; the keyring
-// walks live -> deflated -> torn-down, in order, and a retired question can rise again into a
-// NEW tank (the stone skips). Run: node test/retire.test.mjs
+// Unit: the retirement of a keep (bin/retire.mjs, civic-node#91 lifecycle).
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -151,8 +146,7 @@ async function retiredScratch() { // a tank walked to torn-down, with a chartere
   await runTeardown(dir, { id: "orphan-hearsay", now: T1 });
   return dir;
 }
-// forge a receipt in the archivist's exact ledger grammar (antidote bin/punch): a custody-IN
-// entry bound by the teleport digest, admitted ids sorted, head attesting contentId(entries).
+// forge a receipt in the archivist's exact ledger grammar (antidote bin/punch).
 async function receiptFor(dir, { digest, admitted, signer, queued = 0, refused = 0 }) {
   const entry = { seq: 0, at: T1, from: "colorado", teleport: { pile: "orphan-hearsay", seq: 0, digest },
     admitted: [...admitted].sort(), queued, refused, prev_hash: null };

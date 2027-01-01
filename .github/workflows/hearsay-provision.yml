@@ -1,26 +1,6 @@
 name: "Atlas · hearsay keep"
 
-# Stand up an Atlas-OWNED hearsay pile for an ownerless shadow question (civic-node#91;
-# CONSTITUTION.md -> "When a ballot has no owner anywhere, I may keep its question myself").
-# THE DISPATCH IS THE CONSENT GESTURE: a judge/human reads hearsay-plan.json (bin/hearsay)
-# first and fills these inputs from a candidate — nothing here fires on its own.
-#
-# The custody this workflow makes structural (mirror of data-pile's provision.yml, on the
-# OWNER path instead of the provisioner path):
-#   - Computer posture (`pile-new create --keygen`): the age identity is minted on the runner
-#     and stored as the NEW pile repo's own PILE_AGE_IDENTITY secret — never printed, never
-#     held in THIS repo. Exactly an ordinary keeper, no deviations.
-#   - No --provisioner flag: pile-new hard-refuses --provisioner with --keygen (a provisioner
-#     never touches an identity). The "a managed pile says so" transparency is stamped on the
-#     PUBLIC KEYRING instead (provisioner: "self:<id>", _data/hearsay-piles.yml).
-#   - The keyring commit records only the pile's public age recipient — the postable face of
-#     its key. Proof of possession is a reveal (data-pile bin/prove), never a surrender.
-#   - PILE_NEW_TOKEN is the CREATE credential (repo creation under the target owner + the new
-#     repo's secrets:write for the identity install). This Atlas's secret, provisioned by hand.
-#
-# After the run: fill the pile over the DROP channel (data-pile bin/drop-pack over the archived
-# ballots, pushed to the new pile's feed/drop) and let bin/tee keep forwarding to the listed
-# archivists. Teardown is a later, lossless gesture (deflate to the archive first).
+# Stand up an Atlas-OWNED hearsay pile for an ownerless shadow question.
 
 on:
   workflow_dispatch:

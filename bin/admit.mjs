@@ -1,31 +1,4 @@
-// bin/admit.mjs — THE REGISTRATION DROP DOOR (civic-node #85; CONSTITUTION.md "My registration door
-// runs on three rules"). #72's sneakernet moves whole snapshots BETWEEN carriers; this is the other
-// door: how an Atlas resolves the signed words aimed AT its registries — a Tell's listing, a
-// de-listing, a competing claim — so a public, promiscuously-shared index can't be poisoned by a
-// stale or hostile drop. The arrivals are the offline consent-exchange artifacts already built
-// (anecdote composer/register-exchange.mjs, civic-node#60): an anecdote.register/v1 payload riding a
-// signed anecdote.transfer/v1 envelope. This door RESOLVES AND NARRATES ONLY — it writes its
-// admissions ledger and prints what each registry should show; the listing itself stays the
-// PR-merge consent gesture it has always been (never an edit to _data/*.yml from here).
-//
-// The three-rule table, plus the stamp rule that makes replay harmless:
-//   1. FRESHNESS WINS — the newest truthfully-signed word per (registry, scope, id) is what shows.
-//      A word's stamp is `at` INSIDE the signed register payload (or `ts` on a quell) — never the
-//      arrival time, which anyone could game by re-dropping an old artifact. A word with NO stamp
-//      may be admitted on first contact but can never supersede anything: never a freshness nobody
-//      stamped.
-//   2. A DE-LISTING QUELL removes a listing but LOSES to the owner's fresher signed word — the
-//      de-listing (anecdote.register-quell/v1: {registry, id, scope, ts}, attested) is a claim like
-//      any other, arbitrated by the same rule. Only the entry's OWNER or THIS Atlas (opts.self —
-//      applying its own retention to its own copy) may quell; a third party's quell is refused.
-//   3. OWNERSHIP — the first admitted signer owns its (registry, scope, id). A different key's
-//      claim on the same coordinates never silently replaces the owner's: it is recorded BESIDE it
-//      (competing, for a human to read), exactly the snapshot-canon rule one level down.
-//
-//   bin/admit        # read _data/admit-inbox.json, resolve against _data/admissions.json, narrate
-// Env (ATLAS_* overrides): ATLAS_ADMIT_IN (default _data/admit-inbox.json — { proposals:[...],
-// quells:[...] } or a bare array of proposals), ATLAS_ADMISSIONS (default _data/admissions.json),
-// ATLAS_SELF_SIGNERS (comma list of this Atlas's own fingerprints, for rule-2 self-quells).
+// THE REGISTRATION DROP DOOR (civic-node #85; CONSTITUTION.md "My registration door runs on three rules").
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -42,8 +15,7 @@ function readJson(p, fallback) { return existsSync(p) ? JSON.parse(readFileSync(
 const unb64 = (s) => new Uint8Array(Buffer.from(s, "base64"));
 const keyOf = (w) => `${w.registry}|${w.scope}|${w.id}`;
 
-// open a register proposal: the transfer envelope verifies from anyone, the payload is a strict
-// anecdote.register/v1, and the optional `at` stamp rides INSIDE the signed bytes.
+// open a register proposal: the transfer envelope verifies from anyone, the payload is a strict…
 export async function openProposal(envelope) {
   if (!envelope || envelope.schema !== TRANSFER || envelope.kind !== "registration")
     return { ok: false, errors: ["not a registration transfer"] };
@@ -87,8 +59,7 @@ export async function resolveAdmissions({ proposals = [], quells = [], ledger = 
     if (!w.ok) { refused.push({ why: "quell: " + w.errors.join("; "), by: w.by || null }); continue; }
     words.push({ ...w, word: "quell" });
   }
-  // stamped words resolve in stamp order, so one inbox delivers the same end-state as any arrival
-  // order — replay indifference is the whole point of rule 1.
+  // stamped words resolve in stamp order, so one inbox delivers the same end-state as any arrival order.
   words.sort((a, b) => (Date.parse(a.at || 0) || 0) - (Date.parse(b.at || 0) || 0));
 
   for (const w of words) {

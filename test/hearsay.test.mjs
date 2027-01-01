@@ -1,9 +1,4 @@
-// Unit: the Atlas-owned hearsay pile (bin/hearsay.mjs, civic-node#91). The plan turns
-// bin/custody's archiveOnly dead-end into candidates — needs a judge, never provisions; honest
-// defaults fire nothing. The record appends the PUBLIC keyring: recipients only, never an
-// identity, never silently rewritten, idempotent on a true re-record. Many doors may share one
-// tank (join inherits the tank's public halves), and a kept question fronts under our own
-// signature as a verifiable anecdote.atlaspoll/v1. Run: node test/hearsay.test.mjs
+// Unit: the Atlas-owned hearsay pile (bin/hearsay.mjs, civic-node#91).
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -150,8 +145,7 @@ const archiveOnlyRow = (over = {}) => ({ pile: "orphan", poll: "budget", scope: 
   mkdirSync(path.join(dir, "keys"), { recursive: true });
   recordHearsayPile(dir, { id: "orphan-hearsay", pile: "orphan", poll: "budget", scope: "colorado", recipient: RECIPIENT, now: NOW });
   await frontQuestion(dir, { pile: "orphan", poll: "budget" });
-  // three distinct archived ballots for the kept question, plus a low custody threshold: without
-  // the keyring skip, the self-fronted poll (recipient riding) would rise straight into the plan.
+  // three distinct archived ballots for the kept question, plus a low custody threshold.
   const voter = await generateIdentity();
   for (const answer of ["A", "B", "C"]) {
     const b = await attest({ schema: "anecdote.ballot/v1", pile: "orphan", poll: "budget", scope: "colorado",

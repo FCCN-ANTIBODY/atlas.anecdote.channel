@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Smoke-test the matchmaker. The "what's hanging" templates (needs.json, needs.md) are
-# validated by the Jekyll build job; this covers bin/match's logic. Needs ruby (stdlib
-# yaml/json) + jq, both present on the runner.
+# Smoke-test the matchmaker. The "what's hanging" templates.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"; cd "$root"
 fail() { echo "FAIL: $*" >&2; exit 1; }

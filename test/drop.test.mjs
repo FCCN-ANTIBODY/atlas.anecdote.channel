@@ -1,6 +1,4 @@
-// Unit: the ballot drop door (forward-first) — bin/drop.mjs. Verify-from-anyone + content-id dedup,
-// the three-rule table (turn-in / quell-back shrug / flood-onward), and the content-addressed archive.
-// Custody (a stand-in pile) is #86 Slice 3 and is deliberately not exercised here. Run: node test/drop.test.mjs
+// Unit: the ballot drop door (forward-first) — bin/drop.mjs.
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";

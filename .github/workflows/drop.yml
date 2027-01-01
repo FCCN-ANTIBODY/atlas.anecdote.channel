@@ -1,9 +1,6 @@
 name: "Atlas · drop door"
 
-# Run the ballot drop door over _data/drop-inbox.json: verify from anyone, dedup, route
-# (turn-in / quell-back / flood-onward), archive content-addressed, refresh drops.json.
-# Manual for now — automated triggers (an inbox commit, or a scheduled sweep) are a later
-# slice, kept out until the receive path that fills the inbox exists.
+# Run the ballot drop door over _data/drop-inbox.json: verify from anyone, dedup, route.
 
 on:
   workflow_dispatch:

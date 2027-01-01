@@ -1,67 +1,4 @@
-// bin/retire.mjs — THE RETIREMENT OF A KEEP (civic-node#91 lifecycle: live -> quiet -> lossless
-// deflate to the archive -> mailbox teardown; the keyring's status walks live -> deflated ->
-// torn-down). A kept pile is transient BY INTENT — but it earns retirement by going quiet, never
-// by a clock alone, and nothing is ever dropped: everything moves to archived/ at this repo's
-// root (served in the open) before any mailbox comes down.
-//
-// QUIET IS A READING, NOT A VERDICT — and it is read from the OPEN TEE LEDGER, not from ballot
-// timestamps. A ballot's signed `ts` is when it was answered; lateness does not exist in this
-// system (#86), so an old ballot arriving today is ACTIVITY. What dates an arrival honestly is
-// the first tee-ledger entry that forwarded its content-id (bin/tee runs "as soon as we can", so
-// first-send ≈ arrival) — the transparency ledger doubles as the activity clock, for free.
-//
-// Three halves, only one of which moves anything:
-//
-//   plan (default) — per LIVE tank on the keyring: each door's last arrival (from the ledger),
-//     whether it is quiet (no new content-id within ATLAS_QUIET_DAYS — UNSET MEANS NOTHING IS
-//     EVER QUIET, the honest default), and the DEFAULT-HOLD guard (#94): every ballot the tank's
-//     doors hold must have been teed to EVERY registered antidote — never evict into a hole; no
-//     archivist registered, no retirement at all. A tank rises only when it is live, every door
-//     is quiet, and every record is placed. needs:"judge" — this script retires nothing.
-//
-//   deflate --id TANK — the consented act, local and lossless: re-verify the default-hold guard
-//     (hard — a judge cannot consent past a hole), MOVE the tank's ballots from the drop archive
-//     to archived/<scope>/<poll>/ (same content-addressed layout, now at the served root), write
-//     archived/reports/<TANK>.json (the log-band histogram — coarse standing, never raw counts;
-//     the raw rides whole beside it), and walk the keyring rows to status: deflated. The doors
-//     stay on the keyring, so the question stays findable — but they are no longer LIVE, so a
-//     fresh drop for the same question can rise into a NEW tank later (the stone skips).
-//
-//   teardown --id TANK — the record of the REMOTE gesture (dispatch prune-pile-history on the
-//     pile repo's feed branches, then archive the repo — narrated, never performed here):
-//     requires status deflated, walks the keyring to torn-down. Discoverability outlives the
-//     mailbox but not the archive.
-//
-// And the last two, the FLUSH-ELSEWHERE (#91's final verb; the raw leaves only against proof):
-//
-//   flush --id TANK — compose one antidote.teleport/v1 bundle PER registered archivist from the
-//     tank's archived/ raw (byte-compatible with antidote bin/egress: sorted content-id
-//     commitments, digest = contentId({seq, prev_digest, commitments}) chained through our own
-//     open flush ledger — custody OUT). The COMMON CONSTITUTION governing the bundle is never
-//     computed here (only an Antidote determines a COMMON): it is the archivist's declared offer
-//     (the registry entry's `constitution:`) or an explicit --common; absent both, that
-//     archivist is skipped and told why. Delivery stays the presumed PR; nothing local changes.
-//
-//   release --id TANK — the only step that ever lets raw go, and it goes ONLY against RECEIPTS:
-//     for EVERY registered archivist, a copy of its intake ledger at _data/receipts/<id>.json
-//     must (1) hash to its attested head, (2) verify against the signer PINNED in
-//     _data/antidotes.yml, and (3) carry a custody-IN entry bound to our teleport by the SAME
-//     digest, whose `admitted` covers every commitment (a queued/refused record blocks release —
-//     it must be re-homed, never silently dropped). Then, and only then, the tank's raw leaves
-//     archived/ (the coarse report stays forever) and the keyring walks torn-down -> flushed.
-//     Our tee/flush tally proves WE SENT; the receipt proves THEY HOLD — release needs the second.
-//
-//   bin/retire                      # plan: write retire-plan.json (for a judge)
-//   bin/retire deflate --id TANK
-//   bin/retire teardown --id TANK
-//   bin/retire flush --id TANK [--common sha256:…]
-//   bin/retire release --id TANK
-//
-// Env (ATLAS_* overrides): ATLAS_QUIET_DAYS (UNSET => Infinity => nothing quiet), ATLAS_HEARSAY,
-// ATLAS_ARCHIVE (default _data/drop-archive), ATLAS_TEE_LEDGER, ATLAS_ANTIDOTES, ATLAS_ARCHIVED
-// (default archived/), ATLAS_RETIRE_OUT (default retire-plan.json), ATLAS_FLUSH_LEDGER (default
-// _data/flush-ledger.json), ATLAS_FLUSH_OUT (default _data/flush-outbox), ATLAS_RECEIPTS
-// (default _data/receipts).
+// THE RETIREMENT OF A KEEP (civic-node#91 lifecycle: live -> quiet -> lossless deflate to the archive -> mailbox…
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, renameSync, unlinkSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -239,8 +176,7 @@ export async function runDeflate(root, opts = {}) {
       arrivals: Object.fromEntries(Object.entries(windows).map(([k, v]) => [k, band(v)])) };
   });
 
-  // MOVE the raw, whole, into the served root — the same content-addressed layout, so any tool
-  // that reads a drop archive reads this one. Nothing is transformed; nothing is dropped.
+  // MOVE the raw, whole, into the served root.
   const moved = [];
   for (const r of records) {
     const dest = path.join(archivedDir, r.rel);
@@ -372,8 +308,7 @@ export async function runRelease(root, opts = {}) {
     if (!existsSync(receiptPath)) throw new Error(`retire release: no receipt at ${path.relative(root, receiptPath)} — bring back ${a.id}'s ledger/manifest.json`);
     const receipt = JSON.parse(readFileSync(receiptPath, "utf8"));
 
-    // (1) the bytes hash to the attested head; (2) the head is signed by the PINNED archivist;
-    // (3) a custody-IN entry is bound to our custody-OUT by the same digest, admitting everything.
+    // (1) the bytes hash to the attested head; (2) the head is signed by the PINNED archivist.
     const digest = await contentId(receipt.entries || []);
     if (receipt.head?.digest !== digest) throw new Error(`retire release: ${a.id} receipt digest mismatch — entries do not hash to the attested head (tampered or partial copy)`);
     const v = await verifyAttested(receipt.head);
